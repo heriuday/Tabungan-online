@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<title>TASIO – Tabungan Siswa Online</title>
+<meta name="claude:search" content="Aplikasi tabungan sekolah. Admin sekolah, guru, dan orang tua mencatat setoran dan penarikan tabungan siswa per kelas, melihat riwayat dan saldo, serta mengunduh rekap Excel atau PDF. Tampilan kuning-hitam, mirip aplikasi Android TASIO. Data tersimpan di Google Drive sekolah lewat Google Apps Script.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#F2B705;--bg:#fff;--s:#f4f4f1;--tx:#15130d;--mu:#6a675c;--ln:#e3e1d8;--ok:#1b7a3d;--er:#b3261e;--bt:#15130d;--bx:#fff;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#16150f;--s:#22211a;--tx:#f3f1e8;--mu:#a29e90;--ln:#37352c;--ok:#5fd08a;--er:#ff8a80;--bt:#F2B705;--bx:#15130d}}
+:root[data-theme="dark"]{--bg:#16150f;--s:#22211a;--tx:#f3f1e8;--mu:#a29e90;--ln:#37352c;--ok:#5fd08a;--er:#ff8a80;--bt:#F2B705;--bx:#15130d}
+*{box-sizing:border-box}html,body{margin:0}
+body{font:15px/1.5 Rubik,system-ui,sans-serif;background:var(--bg);color:var(--tx)}
+h2{font-size:20px;margin:18px 0 4px}h3{margin:0 0 8px;font-size:18px}p{margin:4px 0 12px}
+.mu{color:var(--mu)}.er{color:var(--er);min-height:20px;font-size:14px}.ok{color:var(--ok)}
+.top{background:var(--y);color:#15130d;padding:12px 16px;display:flex;justify-content:space-between;align-items:center}
+.top b{font-size:22px;letter-spacing:.12em;display:block;line-height:1.1}.top small{font-size:13px}
+.wrap{max-width:760px;margin:auto;padding:4px 16px 100px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--bg);border-top:1px solid var(--ln);display:flex;overflow-x:auto;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));gap:4px}
+nav button{flex:1 0 auto;border:0;background:none;color:var(--mu);font:inherit;font-size:13px;padding:8px 12px;border-radius:8px}
+nav button.on{background:var(--y);color:#15130d;font-weight:500}
+button{font:inherit;cursor:pointer}
+.b{background:var(--bt);color:var(--bx);border:0;border-radius:10px;padding:11px 18px;font-weight:500}
+.b.y{background:var(--y);color:#15130d}.b.w{width:100%;margin-top:8px}
+.g{background:none;border:1px solid var(--ln);color:var(--tx);border-radius:8px;padding:6px 12px}
+.top .g{border-color:#15130d55;color:#15130d}
+.r{display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--ln);padding:12px 2px;color:var(--tx)}
+.r em{font-style:normal;color:var(--mu);font-size:14px}.r .a{display:flex;gap:6px;flex-wrap:wrap}
+.r small{display:block;color:var(--mu)}
+input,select{width:100%;font:inherit;padding:10px 12px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);color:var(--tx);margin-top:4px}
+label{display:block;margin:10px 0;font-size:14px;color:var(--mu)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.row>*{flex:1 1 130px}
+.seg{display:flex;gap:6px;margin:8px 0}.seg button{flex:1;padding:10px;border:1px solid var(--ln);background:none;border-radius:10px;color:var(--tx)}
+.seg button.on{background:var(--y);border-color:var(--y);color:#15130d;font-weight:500}
+#m{position:fixed;inset:0;display:none;background:#000a;align-items:flex-end;justify-content:center;z-index:9}
+#m.o{display:flex}#m>div{background:var(--bg);width:100%;max-width:520px;max-height:92%;overflow:auto;border-radius:18px 18px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom,0px))}
+@media(min-width:600px){#m{align-items:center}#m>div{border-radius:18px}}
+#t{position:fixed;left:50%;bottom:84px;transform:translateX(-50%);background:var(--bt);color:var(--bx);padding:10px 16px;border-radius:10px;display:none;z-index:10}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--ln);text-align:left;white-space:nowrap}td.n,th.n{text-align:right}tfoot td{font-weight:700}
+.big{font-size:34px;font-weight:700;margin:2px 0}
+.login{max-width:400px;margin:0 auto;padding:0 20px 40px}.hero{background:var(--y);color:#15130d;margin:0 -20px 20px;padding:44px 24px 28px}
+.hero b{font-size:44px;letter-spacing:.2em;display:block;line-height:1}.hero span{font-weight:500}
+.hint{background:var(--s);border-radius:10px;padding:10px 12px;font-size:13px;color:var(--mu);margin-top:18px}
+.empty{padding:28px 8px;color:var(--mu);text-align:center}
+a.b{display:inline-block;text-decoration:none}
+:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+
+/* ---- tampilan baru ---- */
+:root{--g1:#FFF1BF;--card:#fff;--sh:0 4px 14px #15130d14;--gy:linear-gradient(135deg,#FFD23F,#F2B705 60%,#E59E00)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--g1:#2d2711;--card:#22211a;--sh:0 4px 14px #0006}}
+:root[data-theme="dark"]{--g1:#2d2711;--card:#22211a;--sh:0 4px 14px #0006}
+body{background:linear-gradient(180deg,var(--g1) 0,var(--bg) 420px) no-repeat,var(--bg)}
+.top{background:var(--gy);border-radius:0 0 26px 26px;padding:16px 20px 18px;box-shadow:var(--sh)}
+.hero{background:var(--gy);border-radius:0 0 34px 34px;box-shadow:var(--sh)}
+.wrap{padding-bottom:116px}
+h2{margin:22px 0 6px}h2::before{content:"";display:inline-block;width:6px;height:18px;border-radius:3px;background:var(--y);margin-right:8px;vertical-align:-2px}
+.r{background:var(--card);border:1px solid var(--ln);border-radius:14px;padding:12px 14px;margin:8px 0;box-shadow:var(--sh)}
+.tw{background:var(--card);border-radius:14px;box-shadow:var(--sh);padding:4px 6px}
+nav{left:12px;right:12px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:736px;margin:0 auto;padding:6px;border:1px solid var(--ln);border-radius:24px;background:var(--card);box-shadow:0 8px 26px #15130d30;gap:2px}
+nav button{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:66px;font-size:11px;border-radius:18px;padding:7px 10px}
+nav button i{font-style:normal;font-size:20px;line-height:1.2}
+nav button.on{background:var(--gy)}
+#t{bottom:100px}
+.pw{position:relative;display:block}.pw input{padding-right:48px}
+.pw .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:auto;min-width:0;min-height:0;margin:0;padding:7px;border:0;border-radius:10px;background:none;box-shadow:none;color:var(--mu,#777);line-height:0;cursor:pointer}
+.pw .eye:active{background:#0000000f}
+.rm{display:flex;align-items:center;gap:8px;margin:2px 0 12px;font-size:14px;cursor:pointer}.rm input{width:18px;height:18px;margin:0;padding:0;flex:none;accent-color:#F2B705}
+</style></head><body>
+<div id="app"></div><div id="m" onclick="if(event.target==this)closeM()"><div id="mb"></div></div><div id="t"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+<script>
+const $=s=>document.querySelector(s),K='tasio_v1',SK='tasio_sess';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>Math.random().toString(36).slice(2,9),rp=n=>'Rp '+Number(n).toLocaleString('id-ID');
+const pad=n=>String(n).padStart(2,'0'),today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const nowT=()=>{const d=new Date();return pad(d.getHours())+':'+pad(d.getMinutes())};
+const GAS_URL='https://script.google.com/macros/s/AKfycbzIAFqTKdhizaHNKaIuySPLJkhbQ0xs0p2xI6Irt_WSIqmveqh_Ugi56HFgqM-IdR7t/exec',GAS_KEY='AKU-JALAN-PELAN-PELAN';/* isi setelah deploy Google Apps Script (lihat Code.gs); kosong = mode lokal di peramban */
+let R=!!GAS_URL,SY={},READY=false,STAT=false,VER=0,BUSY=false,NEEDSETUP=false;
+function sha256(ascii){
+ const rr=(v,a)=>(v>>>a)|(v<<(32-a)),mp=Math.pow,mw=mp(2,32);let i,j,result='';const words=[];
+ ascii=unescape(encodeURIComponent(ascii));const bl=ascii.length*8;
+ let hash=sha256.h=sha256.h||[];const k=sha256.k=sha256.k||[];let pc=k.length;const comp={};
+ for(let c=2;pc<64;c++){if(!comp[c]){for(i=0;i<313;i+=c)comp[i]=c;hash[pc]=(mp(c,.5)*mw)|0;k[pc++]=(mp(c,1/3)*mw)|0}}
+ ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+ for(i=0;i<ascii.length;i++){j=ascii.charCodeAt(i);words[i>>2]|=j<<((3-i)%4)*8}
+ words[words.length]=(bl/mw)|0;words[words.length]=bl;
+ for(j=0;j<words.length;){const w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+  for(i=0;i<64;i++){const w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+   const t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+   const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+   hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0}
+  for(i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0}
+ for(i=0;i<8;i++)for(j=3;j+1;j--){const b=(hash[i]>>(j*8))&255;result+=(b<16?'0':'')+b.toString(16)}
+ return result}
+/* password: tidak pernah disimpan polos; hanya salt acak + hash SHA-256 berulang */
+const HI=4000,rnd=n=>{const a=new Uint8Array(n);crypto.getRandomValues(a);return Array.from(a,x=>(x%16).toString(16)).join('')};
+const hashPw=(pw,salt)=>{let h=sha256(salt+pw);for(let i=0;i<HI;i++)h=sha256(h+salt+pw);return h};
+const mkPw=pw=>{const salt=rnd(16);return{salt,ph:hashPw(pw,salt)}},chkPw=(u,pw)=>!!u.ph&&hashPw(pw,u.salt)===u.ph;
+function migrate(){let c=0;db.usr.forEach(u=>{if(u.pass&&!u.ph){Object.assign(u,mkPw(u.pass));delete u.pass;c=1}});return c}
+let db,S={tab:null,cls:null,q:'',rm:'bulan',mo:today().slice(0,7),from:'',to:'',rc:''},sess=null;
+function seed(){const i='i1',c=['c1','c2'],d=today();
+ const D={inst:[{id:i,name:'SDN Contoh 1',addr:'Jl. Pendidikan No. 1'}],
+ usr:[{id:'u0',role:'super',name:'Super Admin',username:'superadmin',email:'superadmin@tasio.com',phone:'',...mkPw('123456')},
+ {id:'u1',role:'admin',name:'Ibu Rina',username:'admin1',email:'admin1@tasio.com',phone:'081200000001',...mkPw('123456'),inst:i},
+ {id:'u2',role:'guru',name:'Pak Budi',username:'guru1',email:'guru1@tasio.com',phone:'081200000002',...mkPw('123456'),inst:i}],
+ cls:[{id:c[0],inst:i,name:'1A'},{id:c[1],inst:i,name:'2B'}],stu:[],tx:[],fb:[]};
+ [['Ayu Lestari','1001',c[0]],['Bima Pratama','1002',c[0]],['Citra Dewi','1003',c[1]],['Dimas Saputra','1004',c[1]]].forEach(([n,nis,cl],k)=>{
+  const u={id:'s'+k,role:'siswa',name:n,username:nis,email:nis+'@tasio.com',phone:'',...mkPw('123456'),inst:i,sid:'st'+k};
+  D.usr.push(u);D.stu.push({id:'st'+k,inst:i,cls:cl,name:n,nis,phone:'08120000010'+k,uid:u.id});
+  D.tx.push({id:uid(),inst:i,sid:'st'+k,type:'in',amt:20000+k*5000,note:'Setoran awal',d,t:'08:00',by:'Pak Budi'});});
+ D.tx.push({id:uid(),inst:i,sid:'st0',type:'out',amt:5000,note:'Beli buku',d,t:'09:10',by:'Pak Budi'});return D}
+if(!R)try{const s=localStorage.getItem(K);db=s?JSON.parse(s):null}catch(e){}
+if(!db)db=R?{inst:[],usr:[],cls:[],stu:[],tx:[],fb:[]}:seed();
+if(!R&&migrate())save();
+try{sess=localStorage.getItem(SK)}catch(e){}
+const CO=['inst','usr','cls','stu','tx','fb'],TK='tasio_tok',EDB=()=>({inst:[],usr:[],cls:[],stu:[],tx:[],fb:[]});
+let TOK='';try{TOK=localStorage.getItem(TK)||''}catch(e){}
+const snap=()=>{SY={};CO.forEach(c=>db[c].forEach(x=>SY[c+'/'+x.id]=JSON.stringify(x)))};
+const dirty=()=>{for(const c of CO)for(const x of db[c])if(SY[c+'/'+x.id]!==JSON.stringify(x))return true;for(const k in SY){const p=k.split('/');if(!db[p[0]].some(x=>String(x.id)===p[1]))return true}return false};
+function save(){if(!R){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}return}
+ if(!READY)return;clearTimeout(save.t);save.t=setTimeout(push,400)}
+function endSess(){sess=null;TOK='';READY=false;try{localStorage.removeItem(SK);localStorage.removeItem(TK)}catch(e){}if(R){db=EDB();SY={}}}
+async function gas(b){const r=await fetch(GAS_URL,{method:'POST',body:JSON.stringify({key:GAS_KEY,tok:TOK,...b})});const j=await r.json();if(j.auth===false){endSess();render();toast('Sesi berakhir, silakan masuk lagi')}return j}
+async function push(){if(BUSY){save.t=setTimeout(push,400);return}
+ const ops=[],now={};
+ CO.forEach(c=>db[c].forEach(x=>{const k=c+'/'+x.id;now[k]=1;if(SY[k]!==JSON.stringify(x))ops.push({c,id:x.id,doc:x})}));
+ for(const k in SY)if(!now[k]){const p=k.split('/');ops.push({c:p[0],id:p[1],del:1})}
+ if(!ops.length)return;BUSY=true;
+ try{const r=await gas({a:'save',ops});if(!r.ok)throw 0;
+  ops.forEach(o=>{const k=o.c+'/'+o.id;if(o.del)delete SY[k];else{if(o.c=='usr'){delete o.doc.ph;delete o.doc.oldph}SY[k]=JSON.stringify(o.doc)}});
+  const old=VER;VER=r.v;
+  if(r.rej&&r.rej.length){toast('Sebagian perubahan ditolak server (mis. username sudah dipakai atau password lama salah). Data dimuat ulang.');setTimeout(()=>load(false,true),0)}
+  else if(r.prev!==old)setTimeout(load,0)}
+ catch(e){if(TOK){toast('Gagal menyimpan ke Google Drive. Mencoba lagi…');clearTimeout(save.t);save.t=setTimeout(push,5000)}}
+ finally{BUSY=false}}
+async function load(first,force){if(!TOK)return;try{const r=await gas({a:'load',since:(first||force)?-1:VER});if(!r.ok)throw 0;if(r.same)return;
+ if(!force&&(BUSY||dirty()))return;
+ CO.forEach(c=>db[c]=r.data[c]||[]);VER=r.v;snap();READY=true;
+ const a=document.activeElement;if(first||force||!(a&&a.closest&&a.closest('#app')&&/INPUT|SELECT/.test(a.tagName)))render()}
+ catch(e){if(first)toast('Tidak dapat terhubung ke server')}}
+async function initSync(){if(!R)return;
+ while(!STAT){try{const s=await gas({a:'status'});if(s.ok){STAT=true;NEEDSETUP=!!s.empty}}catch(e){}if(!STAT)await new Promise(r=>setTimeout(r,5000))}
+ if(TOK)await load(true);else render();
+ setInterval(()=>{if(!document.hidden)load()},15000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)load()})}
+async function doLoginR(x,p){const e=$('#le');e.textContent='Memproses…';
+ try{const s=await gas({a:'salt',id:x});if(!s.ok)return e.textContent=s.err||'Akun tidak ditemukan';
+  const r=await gas({a:'login',id:x,h:hashPw(p,s.salt)});if(!r.ok)return e.textContent=r.err||'Password anda salah.';
+  TOK=r.tok;sess=r.uid;try{localStorage.setItem(TK,TOK);localStorage.setItem(SK,sess)}catch(z){}S.tab=null;S.cls=null;await load(true,true)}
+ catch(z){e.textContent='Tidak dapat terhubung ke server'}}
+function setupView(){$('#app').innerHTML=`<div class="login"><div class="hero"><b>TASIO</b><span>Pengaturan awal</span></div><p>Database di Google Drive masih kosong. Buat password untuk akun <b>superadmin</b>.</p><label>Password (minimal 8 karakter)<input id="sp1" type="password" autocomplete="new-password"></label><label>Ulangi password<input id="sp2" type="password" autocomplete="new-password"></label><div id="le" class="er"></div><button class="b w" onclick="doSetup()">Simpan</button></div>`}
+async function doSetup(){const a=$('#sp1').value,b=$('#sp2').value,e=$('#le');if(a.length<8)return e.textContent='Minimal password 8 karakter.';if(a!=b)return e.textContent='Password tidak sesuai';
+ e.textContent='Memproses…';try{const r=await gas({a:'setup',doc:mkPw(a)});if(!r.ok)return e.textContent=r.err||'Gagal';NEEDSETUP=false;render();toast('Silakan masuk sebagai superadmin')}catch(z){e.textContent='Tidak dapat terhubung ke server'}}
+const me=()=>db.usr.find(u=>u.id==sess),inst=()=>me().inst;
+const cl=()=>db.cls.filter(c=>c.inst==inst()),stus=()=>db.stu.filter(s=>s.inst==inst()),txs=()=>db.tx.filter(t=>t.inst==inst());
+const stu=id=>db.stu.find(s=>s.id==id),cn=id=>(db.cls.find(c=>c.id==id)||{}).name||'-';
+const saldo=(sid,to)=>db.tx.filter(t=>t.sid==sid&&(!to||t.d<=to)).reduce((a,t)=>a+(t.type=='in'?t.amt:-t.amt),0);
+const wa=(p,m)=>'https://wa.me/'+String(p||'').replace(/\D/g,'').replace(/^0/,'62')+'?text='+encodeURIComponent(m);
+const phoneOk=p=>!p||/^(\+?62|0)8\d{7,12}$/.test(p),mailOk=e=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e);
+function toast(m){const t=$('#t');t.textContent=m;t.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display='none',2600)}
+function modal(h){$('#mb').innerHTML=h;$('#m').classList.add('o')}function closeM(){$('#m').classList.remove('o')}
+let ASK=null;function ask(msg,fn,lbl){ASK=fn;modal(`<h3>Konfirmasi</h3><p>${esc(msg)}</p><div class="row"><button class="g" onclick="closeM()">Batal</button><button class="b" onclick="closeM();ASK()">${lbl||'Hapus'}</button></div>`)}
+const empty=t=>`<div class="empty">${esc(t)}</div>`;
+async function dl(name,data){try{const d=window.claude&&await claude.use('downloads');if(d){await d.save({filename:name,data});return toast('File berhasil di download')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(data instanceof Blob?data:new Blob([data]));a.download=name;document.body.appendChild(a);a.click();a.remove();toast('File berhasil di download')}catch(e){if(!e||e.code!='declined')toast('Gagal menyimpan file')}}
+/* ---------- form generik ---------- */
+let FM=null;
+function form(title,fields,fn){FM={fields,fn};modal(`<h3>${title}</h3>`+fields.map(f=>`<label>${f.l}${f.sel?`<select id="f_${f.k}">${f.sel.map(o=>`<option value="${esc(o[0])}"${o[0]==f.v?' selected':''}>${esc(o[1])}</option>`).join('')}</select>`:`<input id="f_${f.k}" type="${f.t||'text'}" value="${esc(f.v||'')}" placeholder="${esc(f.p||'')}"${f.ro?' readonly':''}>`}</label>`).join('')+`<div id="err" class="er"></div><button class="b y w" onclick="subForm()">Simpan</button>`)}
+const err=m=>{$('#err').textContent=m};
+function subForm(){const v={};FM.fields.forEach(f=>v[f.k]=$('#f_'+f.k).value.trim());
+ if(FM.fields.some(f=>f.req&&!v[f.k]))return err('Form tidak boleh kosong');
+ const e=FM.fn(v);if(typeof e=='string')return err(e);save();render();e&&e.acct?acctModal(e.acct):closeM()}
+function acctModal(a){const msg=`Selamat datang di TASIO, silahkan gunakan akun ini untuk login di aplikasi TASIO.\nNama: ${a.name}\nUsername: ${a.username}\nPassword: ${a.pass}`;
+ modal(`<h3>Akun siap dipakai</h3><p>Username <b>${esc(a.username)}</b><br>Password <b>${esc(a.pass)}</b></p><div class="row"><a class="b y" target="_blank" rel="noopener" href="${esc(wa(a.phone,msg))}">Kirim ke WhatsApp</a><button class="g" onclick="closeM()">Tutup</button></div>`)}
+function newUser(o){const un=o.username.toLowerCase(),em=(o.email||un+'@tasio.com').toLowerCase();
+ if(!/^[a-z0-9._-]{3,}$/.test(un))return 'Username minimal 3 karakter (huruf, angka, titik, strip)';
+ if(!mailOk(em))return 'Email tidak valid';if(!phoneOk(o.phone))return 'Nomor telepon tidak valid';
+ if(db.usr.some(x=>x.id!=o.id&&(x.username==un||x.email==em)))return 'Username atau Email telah digunakan.';
+ return{username:un,email:em}}
+const genPass=()=>{const c='abcdefghjkmnpqrstuvwxyz23456789',a=new Uint8Array(8);crypto.getRandomValues(a);return Array.from(a,x=>c[x%c.length]).join('')};
+/* ---------- login ---------- */
+let RMP=null;const RK='tasio_rm';
+const rmGet=()=>{try{return JSON.parse(localStorage.getItem(RK)||'null')}catch(e){return null}};
+function rmFill(){const r=rmGet();if(r){$('#lu').value=r.u;$('#lp').value=r.p;$('#lr').checked=true}}
+function rmCommit(){try{RMP.on?localStorage.setItem(RK,JSON.stringify({u:RMP.x,p:RMP.p})):localStorage.removeItem(RK)}catch(e){}RMP=null}
+function loginView(){$('#app').innerHTML=`<div class="login"><div class="hero"><b>TASIO</b><span>Tabungan Siswa Online</span></div>
+<label>Username atau email<input id="lu" autocomplete="username" placeholder="masukkan username anda"></label>
+<label>Password<input id="lp" type="password" autocomplete="current-password" placeholder="masukkan password anda" onkeydown="if(event.key=='Enter')doLogin()"></label>
+<label class="rm"><input type="checkbox" id="lr"> Ingat saya</label>
+<div id="le" class="er"></div><button class="b w" onclick="doLogin()">Masuk</button>
+<p style="text-align:center;margin-top:14px"><button class="g" onclick="forgot()">Lupa password?</button></p>
+<p class="mu" style="text-align:center;font-size:14px;margin-top:6px">Contact pengembang <a href="https://wa.me/628175155266" target="_blank" rel="noopener" style="color:inherit;font-weight:500">08175155266</a></p>
+</div>`;rmFill()}
+function doLogin(){if(R&&!STAT)return $('#le').textContent='Memuat data…';const x=$('#lu').value.trim().toLowerCase(),p=$('#lp').value;if(!x||!p)return $('#le').textContent='Form tidak boleh kosong.';
+ RMP={x,p,on:$('#lr').checked};
+ if(R)return doLoginR(x,p);
+ const u=db.usr.find(u=>(u.username==x||u.email==x));if(!u)return $('#le').textContent='Akun tidak ditemukan';if(!chkPw(u,p))return $('#le').textContent='Password anda salah.';
+ sess=u.id;try{localStorage.setItem(SK,sess)}catch(e){}S.tab=null;S.cls=null;render()}
+function logout(){endSess();render()}
+function forgot(){modal(`<h3>Lupa password</h3><p>Password tersimpan terenkripsi sehingga tidak bisa dilihat. Hubungi admin sekolah atau guru Anda untuk dibuatkan password baru (menu Siswa/Guru → Reset Sandi). Admin sekolah menghubungi Super Admin TASIO.</p><button class="b w" onclick="closeM()">Tutup</button>`)}
+/* ---------- tampilan ---------- */
+const IC={admin:'🏫',akun:'👤',tabung:'💰',kelas:'🏷️',siswa:'🎓',guru:'👩‍🏫',riwayat:'🕘',rekap:'📊',saldo:'💳',fb:'💬'};
+const TABS={super:[['admin','Data Admin'],['fb','Feedback'],['akun','Akun']],admin:[['tabung','Tabungan'],['kelas','Kelas'],['siswa','Siswa'],['guru','Guru'],['riwayat','Riwayat'],['rekap','Rekap'],['akun','Akun']],guru:[['tabung','Tabungan'],['riwayat','Riwayat'],['rekap','Rekap'],['akun','Akun']],siswa:[['saldo','Saldo'],['akun','Akun']]};
+const V={};
+function render(){if(NEEDSETUP)return setupView();const u=me();if(!u)return loginView();if(RMP)rmCommit();const tb=TABS[u.role];if(!tb.some(t=>t[0]==S.tab))S.tab=tb[0][0];
+ const i=u.inst&&db.inst.find(i=>i.id==u.inst);
+ $('#app').innerHTML=`<div class="top"><div><b>TASIO</b><small>${esc(i?i.name:'Tabungan Siswa Online')}${R?' · Tersinkron':' · Mode lokal'}</small></div><button class="g" onclick="logout()">Keluar</button></div><main class="wrap">${V[S.tab](u)}</main><nav>${tb.map(t=>`<button class="${t[0]==S.tab?'on':''}" onclick="S.tab='${t[0]}';S.cls=null;S.q='';render()"><i>${IC[t[0]]||'•'}</i>${t[1]}</button>`).join('')}</nav>`}
+/* menabung / pengambilan */
+const stuList=()=>{const q=S.q.toLowerCase(),a=db.stu.filter(s=>s.cls==S.cls&&s.name.toLowerCase().includes(q));
+ return a.length?a.map(s=>`<button class="r" onclick="openTx('${s.id}')"><span>${esc(s.name)}<small>NIS ${esc(s.nis)}</small></span><em>${rp(saldo(s.id))}</em></button>`).join(''):empty(S.q?'Siswa tidak ditemukan':'Belum ada siswa di kelas ini')};
+V.tabung=u=>{if(!S.cls){const cs=cl();return `<h2>Pilih kelas</h2><p class="mu">Klik kelas, lalu nama siswa untuk input menabung atau pengambilan.</p>`+(cs.length?cs.map(c=>`<button class="r" onclick="S.cls='${c.id}';render()"><span>Kelas ${esc(c.name)}</span><em>${db.stu.filter(s=>s.cls==c.id).length} siswa</em></button>`).join(''):empty('Silahkan isi data kelas terlebih dahulu'))}
+ return `<h2><button class="g" onclick="S.cls=null;S.q='';render()">‹</button> Kelas ${esc(cn(S.cls))}</h2><input placeholder="Cari nama siswa" value="${esc(S.q)}" oninput="S.q=this.value;$('#sl').innerHTML=stuList()"><div id="sl">${stuList()}</div>`};
+let TT='in';
+function openTx(id){TT='in';const s=stu(id);modal(`<h3>${esc(s.name)}</h3><p class="mu">Saldo saat ini</p><div class="big">${rp(saldo(id))}</div><div class="seg"><button id="tin" class="on" onclick="setT('in')">Menabung</button><button id="tout" onclick="setT('out')">Pengambilan</button></div>
+<label><span id="al">Jumlah Menabung</span><input id="amt" type="number" min="1" inputmode="numeric"></label><label>Keterangan (optional)<input id="note"></label><div id="err" class="er"></div><button class="b y w" onclick="saveTx('${id}')">Simpan</button>`)}
+function setT(t){TT=t;$('#tin').className=t=='in'?'on':'';$('#tout').className=t=='out'?'on':'';$('#al').textContent=t=='in'?'Jumlah Menabung':'Jumlah Pengambilan'}
+function saveTx(id){const a=Math.round(+$('#amt').value);if(!a||a<1)return err('Jumlah tidak valid');if(TT=='out'&&a>saldo(id))return err('Saldo tidak mencukupi');
+ const t={id:uid(),inst:inst(),sid:id,type:TT,amt:a,note:$('#note').value.trim(),d:today(),t:nowT(),by:me().name};db.tx.push(t);save();render();receipt(t)}
+function receipt(t){const s=stu(t.sid);modal(`<h3>${t.type=='in'?'Menabung':'Pengambilan'} berhasil</h3><table><tr><td>Nama</td><td>${esc(s.name)}</td></tr><tr><td>Tanggal</td><td>${t.d} ${t.t}</td></tr><tr><td>Jumlah</td><td>${rp(t.amt)}</td></tr><tr><td>Keterangan</td><td>${esc(t.note||'-')}</td></tr><tr><td>Saldo</td><td><b>${rp(saldo(t.sid))}</b></td></tr></table>
+<div class="row"><button class="b y" onclick="pdfReceipt('${t.id}')">Simpan resi (PDF)</button><button class="g" onclick="closeM()">Tutup</button></div>`)}
+function pdfReceipt(id){const t=db.tx.find(x=>x.id==id),s=stu(t.sid),i=db.inst.find(x=>x.id==t.inst),d=new jspdf.jsPDF({unit:'mm',format:[80,110]});
+ d.setFontSize(13);d.text('TASIO',40,10,{align:'center'});d.setFontSize(9);d.text(i.name,40,15,{align:'center'});
+ const L=[['Tanggal',t.d+' '+t.t],['Nama',s.name],['Kelas',cn(s.cls)],['Jenis',t.type=='in'?'Menabung':'Pengambilan'],['Jumlah',rp(t.amt)],['Keterangan',t.note||'-'],['Saldo',rp(saldo(t.sid))],['Petugas',t.by]];
+ L.forEach((r,k)=>{d.text(r[0],6,28+k*8);d.text(String(r[1]),74,28+k*8,{align:'right'})});d.text('Simpan resi ini sebagai bukti',40,100,{align:'center'});dl('Resi-'+s.nis+'-'+t.d+'.pdf',d.output('blob'))}
+/* kelas */
+V.kelas=()=>`<h2>Data Kelas</h2><button class="b" onclick="formKelas()">Tambah</button>`+(cl().map(c=>`<div class="r"><span>Kelas ${esc(c.name)}<small>${db.stu.filter(s=>s.cls==c.id).length} siswa</small></span><span class="a"><button class="g" onclick="formKelas('${c.id}')">Edit</button><button class="g" onclick="delKelas('${c.id}')">Hapus</button></span></div>`).join('')||empty('Silahkan isi data kelas terlebih dahulu'));
+function formKelas(id){const c=db.cls.find(x=>x.id==id);form(c?'Edit Data Kelas':'Input Data Kelas',[{k:'n',l:'Nama kelas',v:c&&c.name,req:1,p:'masukkan nama kelas anda'}],v=>{if(cl().some(x=>x.id!=id&&x.name.toLowerCase()==v.n.toLowerCase()))return 'Nama kelas sudah tersedia';if(c)c.name=v.n;else db.cls.push({id:uid(),inst:inst(),name:v.n})})}
+function delKelas(id){if(db.stu.some(s=>s.cls==id))return toast('Pindahkan atau hapus siswa di kelas ini dahulu');ask('Hapus kelas ini?',()=>{db.cls=db.cls.filter(c=>c.id!=id);save();render()})}
+/* siswa */
+V.siswa=()=>{const a=stus().filter(s=>!S.rc||s.cls==S.rc);return `<h2>Data Siswa</h2><div class="row"><select onchange="S.rc=this.value;render()"><option value="">Semua kelas</option>${cl().map(c=>`<option value="${c.id}"${S.rc==c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select><button class="b" onclick="formSiswa()">Tambah</button></div><div class="row"><button class="g" onclick="tpl()">Download Template</button><button class="g" onclick="$('#imp').click()">Import Data</button><input id="imp" type="file" accept=".xlsx,.xls,.csv" hidden onchange="imp(this)"></div>`+(a.map(s=>`<div class="r"><span>${esc(s.name)}<small>NIS ${esc(s.nis)} · Kelas ${esc(cn(s.cls))} · ${rp(saldo(s.id))}</small></span><span class="a"><button class="g" onclick="formSiswa('${s.id}')">Edit</button><button class="g" onclick="acctSiswa('${s.id}')">Reset Sandi</button><button class="g" onclick="delSiswa('${s.id}')">Hapus</button></span></div>`).join('')||empty('Belum ada data siswa'))};
+function formSiswa(id){const s=stu(id),oc=s&&s.cls;if(!cl().length)return toast('Silahkan isi data kelas terlebih dahulu');
+ form(s?'Edit Data Siswa':'Input Data Siswa',[{k:'n',l:'Nama siswa',v:s&&s.name,req:1},{k:'nis',l:'NIS (jadi username orang tua)',v:s&&s.nis,req:1,ro:!!s},{k:'c',l:'Kelas',v:s?s.cls:cl()[0].id,sel:cl().map(c=>[c.id,c.name])},{k:'p',l:'No WA orang tua',v:s&&s.phone,t:'tel'}],v=>{
+  if(!phoneOk(v.p))return 'Nomor telepon tidak valid';
+  if(s){if(v.c!=oc){setTimeout(()=>ask('Ketika pindah kelas otomatis akan reset data tabungan. Lanjutkan?',()=>{s.cls=v.c;db.tx=db.tx.filter(t=>t.sid!=s.id);save();render()},'Pindah Kelas'),0);return{}}
+   s.name=v.n;s.phone=v.p;const u=db.usr.find(x=>x.id==s.uid);if(u){u.name=v.n;u.phone=v.p}return}
+  const r=newUser({username:v.nis,phone:v.p});if(typeof r=='string')return r;
+  const pass=genPass(),u={id:uid(),role:'siswa',name:v.n,username:r.username,email:r.email,phone:v.p,...mkPw(pass),inst:inst()};u.sid=uid();db.usr.push(u);db.stu.push({id:u.sid,inst:inst(),cls:v.c,name:v.n,nis:v.nis,phone:v.p,uid:u.id});return{acct:{name:v.n,username:u.username,pass,phone:v.p}}})}
+function resetPw(x){const u=db.usr.find(y=>y.id==x);ask('Password lama tidak dapat dilihat. Buat password baru untuk '+u.name+'?',()=>{const pass=genPass();Object.assign(u,mkPw(pass));save();render();acctModal({name:u.name,username:u.username,pass,phone:u.phone})},'Buat baru')}
+function acctSiswa(id){resetPw(stu(id).uid)}
+function delSiswa(id){ask('Hapus siswa beserta data tabungannya?',()=>{const s=stu(id);db.usr=db.usr.filter(u=>u.id!=s.uid);db.tx=db.tx.filter(t=>t.sid!=id);db.stu=db.stu.filter(x=>x.id!=id);save();render()})}
+function tpl(){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([['Nama','NIS','Kelas','No HP Orang Tua'],['Budi Santoso','2001','1A','081234567890']]),'Siswa');dl('Template-Siswa-TASIO.xlsx',new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})]))}
+function imp(el){const f=el.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const w=XLSX.read(r.result,{type:'array'}),rows=XLSX.utils.sheet_to_json(w.Sheets[w.SheetNames[0]]);let n=0,sk=0;
+ rows.forEach(x=>{const nm=String(x.Nama||'').trim(),nis=String(x.NIS||'').trim(),kn=String(x.Kelas||'').trim(),ph=String(x['No HP Orang Tua']||'').trim();if(!nm||!nis||!kn)return sk++;
+  let c=cl().find(c=>c.name.toLowerCase()==kn.toLowerCase());if(!c){c={id:uid(),inst:inst(),name:kn};db.cls.push(c)}
+  const q=newUser({username:nis,phone:ph});if(typeof q=='string')return sk++;const pass=genPass(),u={id:uid(),role:'siswa',name:nm,username:q.username,email:q.email,phone:ph,...mkPw(pass),inst:inst(),sid:uid()};db.usr.push(u);db.stu.push({id:u.sid,inst:inst(),cls:c.id,name:nm,nis,phone:ph,uid:u.id});n++});
+ save();render();toast(n+' siswa diimpor'+(sk?', '+sk+' dilewati':''))}catch(e){toast('File tidak dapat dibaca. Gunakan template .xlsx')}};r.readAsArrayBuffer(f);el.value=''}
+/* guru */
+V.guru=()=>`<h2>Data Guru</h2><button class="b" onclick="formGuru()">Tambah</button>`+(db.usr.filter(u=>u.role=='guru'&&u.inst==inst()).map(g=>`<div class="r"><span>${esc(g.name)}<small>${esc(g.username)} · ${esc(g.phone||'-')}</small></span><span class="a"><button class="g" onclick="formGuru('${g.id}')">Edit</button><button class="g" onclick="acctGuru('${g.id}')">Reset Sandi</button><button class="g" onclick="delUser('${g.id}')">Hapus</button></span></div>`).join('')||empty('Data guru tidak ditemukan'));
+function formGuru(id){const g=db.usr.find(x=>x.id==id);form(g?'Edit Data Guru':'Input Data Guru',[{k:'n',l:'Nama guru',v:g&&g.name,req:1,p:'masukkan nama lengkap'},{k:'u',l:'Username',v:g&&g.username,req:1,ro:!!g},{k:'p',l:'No WA guru',v:g&&g.phone,t:'tel'}],v=>{
+ if(g){if(!phoneOk(v.p))return 'Nomor telepon tidak valid';g.name=v.n;g.phone=v.p;return}
+ const r=newUser({username:v.u,phone:v.p});if(typeof r=='string')return r;const pass=genPass();db.usr.push({id:uid(),role:'guru',name:v.n,username:r.username,email:r.email,phone:v.p,...mkPw(pass),inst:inst()});return{acct:{name:v.n,username:r.username,pass,phone:v.p}}})}
+function acctGuru(id){resetPw(id)}
+function delUser(id){ask('Hapus akun ini?',()=>{db.usr=db.usr.filter(u=>u.id!=id);save();render()})}
+/* riwayat */
+function txTable(a){return a.length?`<div class="tw"><table><tr><th>Tanggal</th><th>Siswa</th><th>Jenis</th><th class="n">Jumlah</th><th>Keterangan</th></tr>${a.map(t=>`<tr><td>${t.d} ${t.t}</td><td>${esc((stu(t.sid)||{}).name)}</td><td>${t.type=='in'?'Menabung':'Pengambilan'}</td><td class="n ${t.type=='in'?'ok':'er'}">${t.type=='in'?'+':'-'}${rp(t.amt)}</td><td>${esc(t.note)}</td></tr>`).join('')}</table></div>`:empty('Belum ada riwayat menabung dan pengambilan')}
+V.riwayat=()=>{const a=txs().filter(t=>(!S.from||t.d>=S.from)&&(!S.to||t.d<=S.to)).sort((x,y)=>(y.d+y.t).localeCompare(x.d+x.t));
+ return `<h2>Riwayat</h2><div class="row"><label>Tanggal Mulai<input type="date" value="${S.from}" onchange="S.from=this.value;render()"></label><label>Tanggal Akhir<input type="date" value="${S.to}" onchange="S.to=this.value;render()"></label></div>`+txTable(a.slice(0,200))};
+V.saldo=u=>{const s=stu(u.sid);if(!s)return empty('Data siswa tidak ditemukan');return `<h2>${esc(s.name)}</h2><p class="mu">Kelas ${esc(cn(s.cls))} · NIS ${esc(s.nis)}</p><p class="mu">Saldo Tabungan</p><div class="big">${rp(saldo(s.id))}</div><h2>Riwayat menabung dan pengambilan</h2>`+txTable(db.tx.filter(t=>t.sid==s.id).sort((x,y)=>(y.d+y.t).localeCompare(x.d+x.t)))};
+/* rekap */
+function rekap(){const m=S.rm;let a,b,ttl;
+ if(m=='bulan'){if(!S.mo)return{e:'Filter tanggal tidak boleh kosong'};a=S.mo+'-01';b=S.mo+'-31';ttl='Rekap Bulanan '+S.mo}
+ else if(m=='all'){a='0000';b='9999';ttl='Rekap Keseluruhan'}
+ else{if(!S.from||!S.to)return{e:'Untuk melihat data Menabung, Pengambilan dan Saldo. Silakan pilih Rentang Waktu.'};if(S.from>S.to)return{e:'Filter tanggal tidak sesuai'};a=S.from;b=S.to;ttl='Rekap Tabungan Periode '+S.from+' s/d '+S.to}
+ const rows=stus().filter(s=>!S.rc||s.cls==S.rc).map(s=>{const t=db.tx.filter(x=>x.sid==s.id&&x.d>=a&&x.d<=b),i=t.filter(x=>x.type=='in').reduce((p,x)=>p+x.amt,0),o=t.filter(x=>x.type=='out').reduce((p,x)=>p+x.amt,0);return[s.name,cn(s.cls),i,o,saldo(s.id,m=='all'?null:b)]});
+ return{rows,ttl,tot:[0,0,0].map((_,k)=>rows.reduce((p,r)=>p+r[k+2],0))}}
+V.rekap=()=>{const R=rekap();let h=`<h2>Rekap</h2><div class="seg">${[['bulan','Bulanan'],['all','Keseluruhan'],['periode','Periode']].map(x=>`<button class="${S.rm==x[0]?'on':''}" onclick="S.rm='${x[0]}';render()">${x[1]}</button>`).join('')}</div><div class="row">`+
+ (S.rm=='bulan'?`<label>Pilih Bulan<input type="month" value="${S.mo}" onchange="S.mo=this.value;render()"></label>`:S.rm=='periode'?`<label>Tanggal Mulai<input type="date" value="${S.from}" onchange="S.from=this.value;render()"></label><label>Tanggal Akhir<input type="date" value="${S.to}" onchange="S.to=this.value;render()"></label>`:'')+
+ `<label>Kelas<select onchange="S.rc=this.value;render()"><option value="">Semua kelas</option>${cl().map(c=>`<option value="${c.id}"${S.rc==c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</select></label></div>`;
+ if(R.e)return h+`<p class="mu">${esc(R.e)}</p>`;
+ return h+`<p><b>${esc(R.ttl)}</b></p><div class="tw"><table><tr><th>Nama</th><th>Kelas</th><th class="n">Menabung</th><th class="n">Pengambilan</th><th class="n">Saldo</th></tr>${R.rows.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${rp(r[2])}</td><td class="n">${rp(r[3])}</td><td class="n">${rp(r[4])}</td></tr>`).join('')}<tfoot><tr><td colspan="2">Total</td><td class="n">${rp(R.tot[0])}</td><td class="n">${rp(R.tot[1])}</td><td class="n">${rp(R.tot[2])}</td></tr></tfoot></table></div><div class="row"><button class="b y" onclick="dlRekap('xlsx')">Download Excel</button><button class="b" onclick="dlRekap('pdf')">Download Pdf</button></div>`};
+function dlRekap(f){const R=rekap();if(R.e)return;const head=['Nama','Kelas','Menabung','Pengambilan','Saldo'],nm='Tasio-Rekap-'+today();
+ if(f=='xlsx'){const w=XLSX.utils.book_new();XLSX.utils.book_append_sheet(w,XLSX.utils.aoa_to_sheet([[R.ttl],head,...R.rows,['Total','',...R.tot]]),'Rekap');dl(nm+'.xlsx',new Blob([XLSX.write(w,{bookType:'xlsx',type:'array'})]))}
+ else{const d=new jspdf.jsPDF();d.setFontSize(14);d.text('TASIO – '+R.ttl,14,16);d.setFontSize(10);d.text(db.inst.find(i=>i.id==inst()).name,14,22);d.autoTable({startY:28,head:[head],body:R.rows.map(r=>[r[0],r[1],rp(r[2]),rp(r[3]),rp(r[4])]),foot:[['Total','',rp(R.tot[0]),rp(R.tot[1]),rp(R.tot[2])]],headStyles:{fillColor:[242,183,5],textColor:20},footStyles:{fillColor:[240,240,240],textColor:20}});dl(nm+'.pdf',d.output('blob'))}}
+/* super admin */
+V.admin=()=>`<h2>Daftar Admin TASIO</h2><button class="b" onclick="formAdmin()">Tambah</button>`+(db.usr.filter(u=>u.role=='admin').map(a=>{const i=db.inst.find(x=>x.id==a.inst)||{};return `<div class="r"><span>${esc(a.name)}<small>${esc(i.name)} · ${esc(a.username)}</small></span><span class="a"><button class="g" onclick="formAdmin('${a.id}')">Edit</button><button class="g" onclick="resetPw('${a.id}')">Reset Sandi</button><button class="g" onclick="delAdmin('${a.id}')">Hapus</button></span></div>`}).join('')||empty('Belum ada admin'));
+function formAdmin(id){const a=db.usr.find(x=>x.id==id),i=a&&db.inst.find(x=>x.id==a.inst);form(a?'Edit Data Admin':'Input Data Admin',[{k:'n',l:'Nama lengkap',v:a&&a.name,req:1},{k:'i',l:'Nama institusi',v:i&&i.name,req:1,p:'masukkan nama Institusi anda'},{k:'ad',l:'Alamat institusi',v:i&&i.addr,req:1},{k:'u',l:'Username',v:a&&a.username,req:1,ro:!!a},{k:'p',l:'No WA',v:a&&a.phone,t:'tel'}],v=>{
+ if(db.inst.some(x=>(!i||x.id!=i.id)&&x.name.toLowerCase()==v.i.toLowerCase()))return 'Nama institusi sudah ada';
+ if(a){if(!phoneOk(v.p))return 'Nomor telepon tidak valid';a.name=v.n;a.phone=v.p;i.name=v.i;i.addr=v.ad;return}
+ const r=newUser({username:v.u,phone:v.p});if(typeof r=='string')return r;const pass=genPass(),n={id:uid(),name:v.i,addr:v.ad};db.inst.push(n);db.usr.push({id:uid(),role:'admin',name:v.n,username:r.username,email:r.email,phone:v.p,...mkPw(pass),inst:n.id});return{acct:{name:v.n,username:r.username,pass,phone:v.p}}})}
+function delAdmin(id){ask('Hapus admin beserta seluruh data institusinya (kelas, siswa, guru, tabungan)?',()=>{const i=db.usr.find(u=>u.id==id).inst;['usr','cls','stu','tx'].forEach(k=>db[k]=db[k].filter(x=>x.inst!=i));db.inst=db.inst.filter(x=>x.id!=i);save();render()})}
+V.fb=()=>`<h2>Feedback</h2>`+(db.fb.length?db.fb.slice().sort((a,b)=>(b.d+b.id).localeCompare(a.d+a.id)).map(f=>{const u=db.usr.find(x=>x.username==f.u);return `<div class="r"><span>${esc(f.m)}<small>${esc(u?u.name+' ('+f.u+')':f.u)} · ${esc(f.d)}</small></span></div>`}).join(''):empty('Belum ada feedback'));
+/* akun */
+V.akun=u=>`<h2>Edit Akun</h2><label>Nama<input id="an" value="${esc(u.name)}"></label><label>No WA<input id="ap" type="tel" value="${esc(u.phone)}"></label><label>Username<input value="${esc(u.username)}" readonly><span style="font-size:12px">*username tidak bisa diupdate</span></label><label>Email<input value="${esc(u.email)}" readonly><span style="font-size:12px">*email tidak bisa diupdate</span></label><div id="ae" class="er"></div><button class="b" onclick="saveAkun()">Simpan</button>
+<h2>Ubah Password</h2><label>Password lama<input id="p0" type="password" placeholder="masukkan password lama anda"></label><label>Password baru<input id="p1" type="password" placeholder="masukkan password baru anda"></label><label>Ulangi password baru<input id="p2" type="password" placeholder="ulangi masukkan password baru anda"></label><div id="pe" class="er"></div><button class="b" onclick="savePass()">Ubah Password</button>`+(u.role=='super'?'':`<h2>Feedback</h2><label>Pesan<input id="fb" placeholder="masukkan pesan"></label><button class="b" onclick="sendFb()">Kirim</button>`);
+function saveAkun(){const u=me(),n=$('#an').value.trim(),p=$('#ap').value.trim();if(!n)return $('#ae').textContent='Form tidak boleh kosong.';if(!phoneOk(p))return $('#ae').textContent='Nomor telepon tidak valid';u.name=n;u.phone=p;const s=stu(u.sid);if(s){s.name=n;s.phone=p}save();render();toast('Data berhasil disimpan')}
+function savePass(){const u=me(),a=$('#p0').value,b=$('#p1').value,c=$('#p2').value,e=$('#pe');if(!R&&!chkPw(u,a))return e.textContent='Password anda salah.';if(b.length<8)return e.textContent='Minimal password 8 karakter.';if(b!=c)return e.textContent='Password tidak sesuai';Object.assign(u,R?{oldph:hashPw(a,u.salt),...mkPw(b)}:mkPw(b));save();render();toast('Password berhasil diupdate')}
+function sendFb(){const m=$('#fb').value.trim();if(!m)return toast('Form tidak boleh kosong');db.fb.push({id:uid(),u:me().username,m,d:today()});save();$('#fb').value='';toast('Terima kasih, feedback terkirim')}
+(function(){const sv=(p)=>`<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`,
+E=sv('<path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/>'),
+O=sv('<path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><path d="M1 1l22 22"/>');
+function wrap(i){i.dataset.eye=1;const w=document.createElement('span');w.className='pw';i.parentNode.insertBefore(w,i);w.appendChild(i);
+ const b=document.createElement('button');b.type='button';b.className='eye';b.setAttribute('aria-label','Tampilkan password');b.innerHTML=E;
+ b.onclick=()=>{const h=i.type=='password';i.type=h?'text':'password';b.innerHTML=h?O:E;b.setAttribute('aria-label',h?'Sembunyikan password':'Tampilkan password')};w.appendChild(b)}
+const scan=()=>document.querySelectorAll('input[type=password]:not([data-eye])').forEach(wrap);
+new MutationObserver(scan).observe(document.body,{childList:true,subtree:true});scan()})();
+render();initSync();
+</script></body></html>
